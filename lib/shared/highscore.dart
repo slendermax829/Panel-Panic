@@ -16,4 +16,13 @@ class StreakHighScore {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getInt(_highScoreKey) ?? 0;
   }
+
+  static Future<void> resetHighScore() async {
+    final prefs = await SharedPreferences.getInstance();
+    final score = prefs.getInt(_highScoreKey);
+    
+    if(score != null && score >= 0){
+      prefs.setInt(_highScoreKey, 0);
+    }
+  }
 }

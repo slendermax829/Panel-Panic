@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
+import 'package:panel_puzzle/game/board.dart';
 import 'package:path_provider/path_provider.dart';
 
 class BoardEntry {
@@ -150,6 +151,11 @@ class BoardJsonWriter {
     return boards.where((board) => board.id == id).firstOrNull;
   }
 
+  static Future<bool> get isEmpty  => _synchronized(() async{
+    final boards = await _read();
+    return boards.isEmpty;
+  });
+
   /// Appends [entry], or replaces the stored entry with the same id.
   static Future<void> save(BoardEntry entry) => _synchronized(() async {
         final boards = await _read();
@@ -203,6 +209,11 @@ class BoardJsonWriter {
 
         if (await file.exists()) await file.delete();
       });
+
+  static Future<void> clear() => _synchronized(() async {
+      final emptyBoards = <BoardEntry>[];
+      await _write(emptyBoards);
+  });
 
   static Future<bool> doesExist() async {
     try {

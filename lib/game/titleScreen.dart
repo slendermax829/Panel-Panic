@@ -20,6 +20,62 @@ class _TitlescreenState extends State<Titlescreen> {
   static const double _menuScale = 0.05;
 
   late Future<int> _highScoreFuture = StreakHighScore.getHighScore();
+  late Future<bool> _hasDataFuture = _hasData();
+
+  Future<bool> _hasData() async {
+    final hasStreak = await _highScoreFuture > 0;
+    final hasBoards = !await BoardJsonWriter.isEmpty;
+
+    return hasStreak || hasBoards;
+  }
+
+  void _resetAll() async{
+    final confirm = await showDialog<bool>(
+      barrierDismissible: false,
+      context: context, 
+      builder:(context) {
+        return AlertDialog(
+          title: const Center(child: Text('Delete Everything?'),),
+          content: Column(
+            mainAxisAlignment: .center,
+            mainAxisSize: .min,
+            children: [
+              const Text('Are you sure you want to delete everything?'),
+              const Text('WARNING: If confirmed, the current data will be lost forever!')
+            ],
+          ),
+          actionsAlignment: .center,
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(false), 
+              child: const Text('Cancel')
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true), 
+              child: const Text('Confirm')
+            )
+          ],
+        );
+      },
+    );
+
+    if(confirm! && mounted){
+      final navigator = Navigator.of(context);
+    
+    CirclePulseTransition.of(context).trigger(
+      MediaQuery.sizeOf(context).center(Offset.zero),
+      onMidPoint: () async {
+        await StreakHighScore.resetHighScore();
+        await BoardJsonWriter.clear();
+        await navigator.pushReplacement(PageRouteBuilder<void>(
+          transitionDuration: Duration.zero,
+          reverseTransitionDuration: Duration.zero,
+          pageBuilder: (context, animation, secondaryAnimation) => Titlescreen(),
+        ));
+      },
+    );
+    }
+  }
 
   void _navigateToScreen(BuildContext context, Offset position, Widget screen) async{
     final navigator = Navigator.of(context);
@@ -35,6 +91,7 @@ class _TitlescreenState extends State<Titlescreen> {
         // Reload the high score after returning from a random game
         if (mounted) {
           _highScoreFuture = StreakHighScore.getHighScore();
+          _hasDataFuture = _hasData();
           setState((){});
         }
       },
@@ -179,7 +236,7 @@ class _TitlescreenState extends State<Titlescreen> {
           child: FutureBuilder<int>(
             future: _highScoreFuture,
             builder:(context, snapshot) {
-              if(snapshot.hasData){
+              if(snapshot.connectionState == ConnectionState.done && snapshot.hasData){
                 return Text(
                   'Streak HighScore: ${snapshot.data}',
                   style: TextStyle(fontSize: 30),
@@ -190,6 +247,22 @@ class _TitlescreenState extends State<Titlescreen> {
             },
           ),
         ),
+        actionsPadding: EdgeInsets.symmetric(horizontal: 15),
+        actions: [
+          FutureBuilder<bool>(
+            future: _hasDataFuture,
+            builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
+              if(snapshot.connectionState == ConnectionState.waiting){
+                return CircularProgressIndicator();
+              }
+                return IconButton(
+                  tooltip: 'Erase Data',
+                  onPressed: (snapshot.data ?? false) ? _resetAll : null,
+                  icon: Icon(Icons.delete_forever)
+                );
+            },
+          )
+        ],
       ),
       body: SafeArea(
         child: LayoutBuilder(
