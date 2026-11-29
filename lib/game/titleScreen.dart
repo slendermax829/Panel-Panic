@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:panel_puzzle/custom_board/board_creation_mode.dart';
 import 'package:panel_puzzle/custom_board/board_entry.dart';
 import 'package:panel_puzzle/game/custom_game.dart';
-import 'package:panel_puzzle/game/game_set.dart';
+import 'package:panel_puzzle/game/random_game.dart';
 import 'package:panel_puzzle/shared/GameTransition.dart';
 import 'package:panel_puzzle/shared/highscore.dart';
 import 'package:panel_puzzle/shared/menuItem.dart';
+import 'package:pixelarticons/pixel.dart';
 
 class Titlescreen extends StatefulWidget {
 
@@ -51,6 +52,7 @@ class _TitlescreenState extends State<Titlescreen> {
               child: const Text('Cancel')
             ),
             FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
               onPressed: () => Navigator.of(context).pop(true), 
               child: const Text('Confirm')
             )
@@ -189,25 +191,25 @@ class _TitlescreenState extends State<Titlescreen> {
       context: context,
       builder: (context) => SimpleDialog(
         contentPadding: EdgeInsetsGeometry.symmetric(vertical: 30, horizontal: 20),
-        title: const Text('Which type of board do you wish to create?'),
+        title: const Center(child: Text('Which type of board do you wish to create?')),
         alignment: .center,
         children: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              side: BorderSide(color: Colors.deepPurpleAccent),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              side: BorderSide(color: Colors.yellowAccent),
               
             ),
             onPressed: () => Navigator.of(context).pop('edit'),
-            child: const Text('Edit Existing Board'),
+            child: const Text('Edit an Existing Board'),
           ),
           SizedBox(height: 10,),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              side: BorderSide(color: Colors.deepPurpleAccent),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              side: BorderSide(color: Colors.yellowAccent),
               
             ),
             onPressed: () => Navigator.of(context).pop('new'),
-            child: const Text('Create New Board'),
+            child: const Text('Create a New Board'),
           ),
         ],
       ),
@@ -256,9 +258,9 @@ class _TitlescreenState extends State<Titlescreen> {
                 return CircularProgressIndicator();
               }
                 return IconButton(
-                  tooltip: 'Erase Data',
+                  tooltip: snapshot.hasData ? 'Erase Data' : null,
                   onPressed: (snapshot.data ?? false) ? _resetAll : null,
-                  icon: Icon(Icons.delete_forever)
+                  icon: Icon(Pixel.trashsharp)
                 );
             },
           )
@@ -293,13 +295,13 @@ class _TitlescreenState extends State<Titlescreen> {
                               hoverColor: Colors.transparent,
                               splashColor: Colors.transparent,
                               onTap: () {
-                                if(GameSet.scoreStreak > 0) GameSet.scoreStreak = 0;
-                                GameSet.gridSize = 3;
-                                GameSet.setScrambledMoves();
+                                if(RandomGame.scoreStreak > 0) RandomGame.scoreStreak = 0;
+                                RandomGame.gridSize = 3;
+                                RandomGame.setScrambledMoves();
                                 
                                 final box = context.findRenderObject()! as RenderBox;
                                 final position = box.localToGlobal(box.size.center(Offset.zero)); // gets the card's middle position to render transition
-                                _navigateToScreen(context, position, const GameSet.randomMode());
+                                _navigateToScreen(context, position, const RandomGame());
                               },
                               child: Image.asset(
                                 'assets/images/random game.png',

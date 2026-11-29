@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:panel_puzzle/custom_board/board_entry.dart';
 import 'package:panel_puzzle/custom_board/custom_board.dart';
 import 'package:panel_puzzle/shared/GameTransition.dart';
+import 'package:pixelarticons/pixel.dart';
 
 enum CustomMode { 
   Design, 
@@ -176,10 +177,11 @@ class _BoardCreationModeState extends State<BoardCreationMode> {
 
   void _exit() async {
     final confirm = _isSaved ? true : await showDialog<bool>(
+      barrierDismissible: false,
       context: context, 
       builder:(context) {
         return AlertDialog(
-          title: const Text('Exit?'),
+          title: const Center(child: Text('Exit?')),
           content: Column(
             mainAxisAlignment: .center,
             mainAxisSize: .min,
@@ -338,12 +340,12 @@ class _BoardCreationModeState extends State<BoardCreationMode> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit_document),
+            icon: const Icon(Pixel.pencil),
             tooltip: 'Edit Board',
             onPressed: () => _scaffoldKey.currentState?.openDrawer(),
           ),
           IconButton(
-            icon: const Icon(Icons.format_list_numbered),
+            icon: const Icon(Pixel.listbox),
             tooltip: 'Puzzle Steps',
             onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
           ),
@@ -351,7 +353,7 @@ class _BoardCreationModeState extends State<BoardCreationMode> {
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Reset Board',
-        child: const Icon(Icons.restart_alt),
+        child: const Icon(Pixel.reload),
         onPressed: _resetBoard,
       ),
       drawer: Drawer(
@@ -380,7 +382,7 @@ class _BoardCreationModeState extends State<BoardCreationMode> {
                           TextFormField(
                             controller: _boardNameController,
                             decoration: const InputDecoration(
-                              icon: Icon(Icons.edit),
+                              icon: Icon(Pixel.pencil),
                               labelText: 'Board name',
                               border: OutlineInputBorder(),
                             ),
@@ -394,7 +396,7 @@ class _BoardCreationModeState extends State<BoardCreationMode> {
                           TextFormField(
                             controller: _authorController,
                             decoration: const InputDecoration(
-                              icon: Icon(Icons.book),
+                              icon: Icon(Pixel.bookopen),
                               labelText: 'Author',
                               border: OutlineInputBorder(),
                             ),
@@ -440,18 +442,17 @@ class _BoardCreationModeState extends State<BoardCreationMode> {
                     spacing: 5,
                     children: [
                       FilledButton.icon(
-                        icon: Icon(Icons.save),
+                        icon: Icon(Pixel.save),
                         onPressed: () => _saveBoard(), 
                         label: const Text('Save')
                       ),
-
                       if(widget.entryId != null)
                         FilledButton.icon(
                           style: FilledButton.styleFrom(
                             backgroundColor: Colors.redAccent,
                             foregroundColor: Colors.white,
                           ),
-                          icon: Icon(Icons.delete),
+                          icon: Icon(Pixel.delete),
                           onPressed: () => _deleteBoard(), 
                           label: const Text('Delete')
                       ),

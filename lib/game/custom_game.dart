@@ -8,6 +8,8 @@ import 'package:panel_puzzle/game/titleScreen.dart';
 import 'package:panel_puzzle/shared/GameTransition.dart';
 
 class CustomGame extends StatefulWidget {
+  static final _maxTime = Duration(hours: 99, minutes: 99, seconds: 99).inMilliseconds;
+
   final BoardEntry board;
 
   const CustomGame({super.key, required this.board});
@@ -194,20 +196,32 @@ class _CustomGameState extends State<CustomGame> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: const Text('Congratulations!'),
+        title: const Center(child: Text('Congratulations!')),
         content: Column(
           mainAxisAlignment: .center,
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Time: ${BoardEntry.formatTime(time)}'),
             Text('Best: ${_bestTime == null ? 'Not set' : BoardEntry.formatTime(_bestTime!)}'),
-            if(_bestTime == null || time.inMilliseconds < _bestTime!.inMilliseconds) const Text('New High Score'),
+            if(_bestTime == null || time.inMilliseconds <= _bestTime!.inMilliseconds)
+              ...[
+                const Divider(thickness: 1.25,), 
+                const Text(
+                  'New High Score!', 
+                  style: TextStyle(
+                    color: Colors.green, 
+                    fontSize: 25, 
+                    decoration: .underline,
+                    decorationColor: Colors.green
+                  ),
+                ),
+              ],
             if (saveError != null) Text(saveError),
           ],
         ),
+        actionsAlignment: .center,
         actions: [
-          TextButton(
+          FilledButton(
             onPressed: () {
               Navigator.of(context).pop();
               _navigateBack();
@@ -349,11 +363,13 @@ class _CustomGameState extends State<CustomGame> {
                                 ),
                                 Text(
                                   BoardEntry.formatTime(_stopwatch.elapsed),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 25,
                                     letterSpacing: 6,
-                                    color: Colors.yellowAccent,
+                                    color: _stopwatch.elapsed.inMilliseconds < (_bestTime?.inMilliseconds ?? CustomGame._maxTime)
+                                      ? Colors.greenAccent 
+                                      : Colors.redAccent,
                                   ),
                                 ),
                                 const FittedBox(
