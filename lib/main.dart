@@ -59,10 +59,11 @@ class MyApp extends StatelessWidget {
           foregroundColor: Colors.white,
         ),
         cardTheme: CardThemeData(
-          color: Colors.teal,
-          shape: BoxBorder.all(color: Colors.white, width: 5)
+          color: Colors.purpleAccent.shade700,
+          shape: BoxBorder.all(color: Colors.yellow, width: 3)
         ),
         fontFamily: 'GameFonts',
+        
       ),
       builder: (context, child) {
         return Stack(

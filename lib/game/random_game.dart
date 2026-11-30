@@ -93,7 +93,6 @@ class _RandomGameState extends State<RandomGame> {
       final navigator = Navigator.of(context);
     
       CirclePulseTransition.of(context).trigger(
-        MediaQuery.sizeOf(context).center(Offset.zero),
         onMidPoint: () {
           navigator.push(PageRouteBuilder<void>(
             transitionDuration: Duration.zero,
@@ -209,7 +208,7 @@ class _RandomGameState extends State<RandomGame> {
         context: context, 
         barrierDismissible: false,
         builder:(context) => AlertDialog(
-          title: const Text('Congratulations!'),
+          title: const Center(child: Text('Congratulations!')),
           content: Column(
             mainAxisAlignment: .center,
             mainAxisSize: .min,
@@ -224,7 +223,6 @@ class _RandomGameState extends State<RandomGame> {
                 final navigator = Navigator.of(context);
     
                 CirclePulseTransition.of(context).trigger(
-                  MediaQuery.sizeOf(context).center(Offset.zero),
                   onMidPoint: () {
                     RandomGame.setScrambledMoves();
                     RandomGame._setBoardSize();
@@ -311,7 +309,6 @@ class _RandomGameState extends State<RandomGame> {
             onPressed:() {
               final navigator = Navigator.of(context);
                 CirclePulseTransition.of(context).trigger(
-                  MediaQuery.sizeOf(context).center(Offset.zero),
                   onMidPoint: () {
                     navigator.pop(); // to get out of dialog box
                     navigator.pop();

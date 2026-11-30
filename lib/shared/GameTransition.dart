@@ -55,8 +55,8 @@ class CircleRevealPageRoute<T> extends PageRouteBuilder<T> {
 }
 
 class CirclePulseTransition extends StatefulWidget{
+  static final Color defaultColor = Colors.white;
   final Widget child;
-  final Color circleColor = Colors.white;
 
   const CirclePulseTransition({super.key, required this.child});
 
@@ -75,6 +75,7 @@ class CirclePulseTransition extends StatefulWidget{
 class CirclePulseTransitionState extends State<CirclePulseTransition> with SingleTickerProviderStateMixin{
   late final AnimationController _controller;
   late final Animation<double> _radiusFraction;
+
   Offset _center = Offset.zero;
   VoidCallback? _onMidPoint;
 
@@ -116,11 +117,11 @@ class CirclePulseTransitionState extends State<CirclePulseTransition> with Singl
     super.dispose();
   }
 
-  void trigger(Offset tapPosition, {VoidCallback? onMidPoint}){
+  void trigger({Offset? tapPosition, VoidCallback? onMidPoint}){
     if (_controller.isAnimating) return;
     final box = context.findRenderObject()! as RenderBox;
     setState(() {
-      _center = box.globalToLocal(tapPosition);
+      _center = box.globalToLocal(tapPosition ?? MediaQuery.sizeOf(context).center(Offset.zero));
       _onMidPoint = onMidPoint;
     });
     _controller.forward(from: 0.0);
@@ -143,7 +144,7 @@ class CirclePulseTransitionState extends State<CirclePulseTransition> with Singl
                   fraction: _radiusFraction.value
                 ),
                 child: Container(
-                  color: widget.circleColor,
+                  color: CirclePulseTransition.defaultColor,
                   alignment: Alignment.center,
                 ),
               )

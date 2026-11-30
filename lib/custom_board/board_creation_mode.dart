@@ -208,7 +208,6 @@ class _BoardCreationModeState extends State<BoardCreationMode> {
       final navigator = Navigator.of(context);
       
       CirclePulseTransition.of(context).trigger(
-        MediaQuery.sizeOf(context).center(Offset.zero),
           onMidPoint: () {
             // An open drawer consumes the first pop, so dismiss it before leaving the page.
             final scaffold = _scaffoldKey.currentState;
@@ -352,9 +351,12 @@ class _BoardCreationModeState extends State<BoardCreationMode> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        backgroundColor: Colors.purple.shade300,
+        foregroundColor: Colors.white,
         tooltip: 'Reset Board',
         child: const Icon(Pixel.reload),
         onPressed: _resetBoard,
+        shape: CircleBorder(side: BorderSide(color: Colors.yellow, width: 2.5)),
       ),
       drawer: Drawer(
         child: Column(
@@ -486,7 +488,10 @@ class _BoardCreationModeState extends State<BoardCreationMode> {
                     : ListView.builder(
                         itemCount: _steps.length,
                         itemBuilder: (context, i) => ListTile(
-                          leading: CircleAvatar(child: Text('${i + 1}')),
+                          leading: CircleAvatar(
+                            backgroundColor: (i+1) == _steps.length ? Colors.greenAccent : null,
+                            child: Text('${i + 1}'
+                          )),
                           title: Text(_stepLabel(_steps[i])),
                         ),
                       ),
@@ -572,12 +577,16 @@ class _BoardCreationModeState extends State<BoardCreationMode> {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: _modeColor,
+                        fontSize: 20
                       ),
                     ),
                     FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        minimumSize: Size(70, 50)
+                      ),
                       onPressed: _steps.isEmpty ? null : _undoStep,
                       icon: const Icon(Icons.undo, color: Colors.amberAccent,),
-                      label: const Text('Undo', style: TextStyle(color: Colors.amberAccent),),
+                      label: const Text('Undo step', style: TextStyle(color: Colors.amberAccent, fontSize: 20),),
                     ),
                   ],
                 ),

@@ -143,20 +143,31 @@ class _CustomGameState extends State<CustomGame> {
   }
 
   void _navigateBack() async {
-    final confirm = _isSolved ? true : await showDialog<bool>(
+    final confirm = _isSolved 
+      ? true 
+      : await showDialog<bool>(
             barrierDismissible: false,
             context: context,
             builder: (context) => AlertDialog(
-              title: const Text('Leave current game?'),
-              content: const Text('Are you sure you want to leave this game?\n Your time will not be saved'),
+              title: const Center(child: Text('Leave current game?')),
+              content: const Column(
+                mainAxisAlignment: .center,
+                mainAxisSize: .min,
+                children: [
+                  Text('Are you sure you want to leave this puzzle?'),
+                  Text('Your time will not be saved.')
+                ],
+              ),
+              actionsAlignment: .center,
               actions: [
-                TextButton(
+                FilledButton(
                   onPressed: () => Navigator.of(context).pop(false),
                   child: const Text('Cancel'),
                 ),
-                TextButton(
+                FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: Colors.red),
                   onPressed: () => Navigator.of(context).pop(true),
-                  child: const Text('Leave'),
+                  child: const Text('Confirm'),
                 ),
               ],
             ),
@@ -166,7 +177,6 @@ class _CustomGameState extends State<CustomGame> {
       final navigator = Navigator.of(context);
     
       CirclePulseTransition.of(context).trigger(
-        MediaQuery.sizeOf(context).center(Offset.zero),
         onMidPoint: () {
           navigator.push(PageRouteBuilder<void>(
             transitionDuration: Duration.zero,

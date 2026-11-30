@@ -65,7 +65,6 @@ class _TitlescreenState extends State<Titlescreen> {
       final navigator = Navigator.of(context);
     
     CirclePulseTransition.of(context).trigger(
-      MediaQuery.sizeOf(context).center(Offset.zero),
       onMidPoint: () async {
         await StreakHighScore.resetHighScore();
         await BoardJsonWriter.clear();
@@ -83,7 +82,7 @@ class _TitlescreenState extends State<Titlescreen> {
     final navigator = Navigator.of(context);
     
     CirclePulseTransition.of(context).trigger(
-      position,
+      tapPosition: position,
       onMidPoint: () async {
         await navigator.push(PageRouteBuilder<void>(
           transitionDuration: Duration.zero,
@@ -101,6 +100,7 @@ class _TitlescreenState extends State<Titlescreen> {
   }
 
   Future<BoardEntry?> _viewBoards() async {
+    final boardsFuture = BoardJsonWriter.readAll();
     return await showGeneralDialog<BoardEntry>(
       barrierDismissible: true,
       barrierLabel: 'Dismiss',
@@ -110,14 +110,16 @@ class _TitlescreenState extends State<Titlescreen> {
         return SafeArea(
           child: Align(
             alignment: .center,
+            widthFactor: 200,
+            heightFactor: 100,
             child: Padding(
               padding: const EdgeInsets.all(15),
               child: Material(
                 borderRadius: BorderRadius.circular(12),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 600),
+                  constraints: const BoxConstraints(maxWidth: 525, maxHeight: 600),
                   child: FutureBuilder<List<BoardEntry>>(
-                    future: BoardJsonWriter.readAll(),
+                    future: boardsFuture,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState != ConnectionState.done) {
                         return const Center(child: CircularProgressIndicator());
@@ -126,42 +128,106 @@ class _TitlescreenState extends State<Titlescreen> {
                       if (snapshot.hasError) {
                         return Center(child: Text('Could not load boards: ${snapshot.error}'));
                       }
-
                       final boards = snapshot.data ?? [];
                       debugPrint('\nLength of Boards: ${boards.length}');
+
                       if (boards.isEmpty) {
-                        return const Center(
-                          child: Text(
-                            'No boards found',
-                            style: TextStyle(
-                              fontSize: 25,
-                              letterSpacing: 5,
-                              decoration: TextDecoration.underline
-                            ),
-                          )
+                        return Padding(
+                          padding: const EdgeInsets.all(30.0),
+                          child: Column(
+                            mainAxisSize: .min,
+                            children: [
+                              const Text(
+                                'No boards found!',
+                                style: TextStyle(
+                                  fontSize: 25,
+                                  letterSpacing: 5,
+                                  decoration: TextDecoration.underline
+                                ),
+                              ),
+                              const Text(
+                              'Try creating a board from \'Board Creation\'',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                ),
+                              )
+                            ],
+                          ),
                         );
                       }
 
-                      return ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: boards.length,
-                        itemBuilder: (context, index) {
-                          final board = boards[index];
-                          return Card(
-                            shape: RoundedRectangleBorder(
-                              side: const BorderSide(color: Colors.yellowAccent),
-                              borderRadius: BorderRadius.circular(8),
+                      return Column(
+                        mainAxisAlignment: .spaceBetween,
+                        mainAxisSize: .min,
+                        crossAxisAlignment: .center,
+                        spacing: 15,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Text(
+                              'Your Boards (${boards.length})',
+                              style: TextStyle(
+                                fontSize: 40,
+                                decoration: .underline,
+                                letterSpacing: 15
+                              ),
                             ),
-                            child: ListTile(
-                              leading: const Icon(Icons.border_all_outlined),
-                              title: Text(board.name ?? 'Unknown'),
-                              subtitle: Text('Author: ${board.authorName ?? 'UNKNOWN'}, Date: ${board.dateFormat}'),
-                              trailing: Text('Clear Time: ${board.clearTimeFormat}'),
-                              onTap: () => Navigator.of(context).pop(board),
+                          ),
+                          const Text(
+                            'Please select a board below',
+                              style: TextStyle(
+                                fontSize: 20,
+                              ),
+                          ),
+                          Flexible(
+                            flex: 5,
+                            child: Container(
+                              color: Colors.blueGrey.shade100,
+                              padding: EdgeInsetsGeometry.all(25),
+                              alignment: .centerStart,
+                              child: ListView.builder(
+                                padding: EdgeInsets.symmetric(vertical: 30),
+                                itemCount: boards.length,
+                                itemBuilder:(context, index) {
+                                  final board = boards[index];
+                                  return Card(
+                                    child: ListTile(
+                                      textColor: Colors.white,
+                                      leading: const Icon(Pixel.grid2x22, color: Colors.white,),
+                                      title: Text(board.name ?? 'Unknown'),
+                                      subtitle: Text('Author: ${board.authorName ?? 'UNKNOWN'}, Date: ${board.dateFormat}'),
+                                      trailing: Text('Clear Time: ${board.clearTimeFormat}'),
+                                      onTap: () => Navigator.of(context).pop(board),
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
-                          );
-                        },
+                          )
+                        ],
+                      
                       );
+
+                      // return ListView.builder(
+                      //   shrinkWrap: true,
+                      //   itemCount: boards.length,
+                      //   itemBuilder: (context, index) {
+                      //     final board = boards[index];
+                      //     return Card(
+                      //       shape: RoundedRectangleBorder(
+                      //         side: const BorderSide(color: Colors.yellowAccent),
+                      //         borderRadius: BorderRadius.circular(8),
+                      //       ),
+                      //       child: ListTile(
+                      //         leading: const Icon(Pixel.grid2x22),
+                      //         title: Text(board.name ?? 'Unknown'),
+                      //         subtitle: Text('Author: ${board.authorName ?? 'UNKNOWN'}, Date: ${board.dateFormat}'),
+                      //         trailing: Text('Clear Time: ${board.clearTimeFormat}'),
+                      //         onTap: () => Navigator.of(context).pop(board),
+                      //       ),
+                      //     );
+                      //   },
+                      // );
                     },
                   ),
                 ),
