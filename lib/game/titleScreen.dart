@@ -8,15 +8,15 @@ import 'package:panel_puzzle/shared/highscore.dart';
 import 'package:panel_puzzle/shared/menuItem.dart';
 import 'package:pixelarticons/pixel.dart';
 
-class Titlescreen extends StatefulWidget {
+class TitleScreen extends StatefulWidget {
 
-  const Titlescreen({super.key});
+  const TitleScreen({super.key});
 
   @override
-  State<Titlescreen> createState() => _TitlescreenState();
+  State<TitleScreen> createState() => _TitleScreenState();
 }
 
-class _TitlescreenState extends State<Titlescreen> {
+class _TitleScreenState extends State<TitleScreen> {
   static const double _titleScale = 0.6;
   static const double _menuScale = 0.05;
 
@@ -71,7 +71,7 @@ class _TitlescreenState extends State<Titlescreen> {
         await navigator.pushReplacement(PageRouteBuilder<void>(
           transitionDuration: Duration.zero,
           reverseTransitionDuration: Duration.zero,
-          pageBuilder: (context, animation, secondaryAnimation) => Titlescreen(),
+          pageBuilder: (context, animation, secondaryAnimation) => TitleScreen(),
         ));
       },
     );
@@ -347,12 +347,10 @@ class _TitlescreenState extends State<Titlescreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     spacing: 5,
                     children: [
-                      Positioned.fill(
-                        child: Image.asset(
-                          'assets/images/title.png',
-                          scale: _titleScale,
-                          fit: BoxFit.contain,
-                        ),
+                      Image.asset(
+                        'assets/images/title.png',
+                        scale: _titleScale,
+                        fit: BoxFit.contain,
                       ),
                       const SizedBox(height: 50),
                       Menuitem(child: Builder(

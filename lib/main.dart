@@ -11,18 +11,23 @@ import 'package:panel_puzzle/sprite/sprite_data.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  debugPrint('Loading Assets...');
   await SpriteDataCollection.loadAll();
 
   debugPrint('Done loading assets');
-  debugPrint('Assets Loaded: ${SpriteDataCollection.numOfAssetsLoaded}/n');
+  debugPrint('Assets Loaded: ${SpriteDataCollection.numOfAssetsLoaded}\n');
+
+  for(var name in SpriteDataCollection.assetNames){
+    debugPrint('Sprite Asset Name: $name');
+  }
 
   var response = await BoardJsonWriter.doesExist();
 
-  debugPrint('Board Json File exists: $response');
+  debugPrint('\nBoard Json File exists: $response');
 
   if(response == false){
     debugPrint('Board Json File does not exists');
-    exit(1);
+    exit(1); // Safe exit on error code 1 if file could not be created
   }
 
   runApp(const MyApp());
@@ -50,9 +55,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Flutter Demo',
+      title: 'Panel Panic',
       theme: ThemeData(
-        //colorScheme: .fromSeed(seedColor: Colors.deepPurple),
         scaffoldBackgroundColor: Colors.transparent,
         appBarTheme: AppBarTheme(
           backgroundColor: Color.fromARGB(163, 0, 0, 0),
@@ -74,8 +78,7 @@ class MyApp extends StatelessWidget {
           ],
         );
       },
-      home: const Titlescreen(),
-      //home: const SpriteDemo()
+      home: const TitleScreen(),
     );
   }
 }

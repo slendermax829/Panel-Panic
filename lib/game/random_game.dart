@@ -97,7 +97,7 @@ class _RandomGameState extends State<RandomGame> {
           navigator.push(PageRouteBuilder<void>(
             transitionDuration: Duration.zero,
             reverseTransitionDuration: Duration.zero,
-            pageBuilder: (context, animation, secondaryAnimation) => Titlescreen(),
+            pageBuilder: (context, animation, secondaryAnimation) => TitleScreen(),
           ));
         },
       );

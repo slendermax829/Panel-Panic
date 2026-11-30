@@ -181,7 +181,7 @@ class _CustomGameState extends State<CustomGame> {
           navigator.push(PageRouteBuilder<void>(
             transitionDuration: Duration.zero,
             reverseTransitionDuration: Duration.zero,
-            pageBuilder: (context, animation, secondaryAnimation) => Titlescreen(),
+            pageBuilder: (context, animation, secondaryAnimation) => TitleScreen(),
           ));
         },
       );
