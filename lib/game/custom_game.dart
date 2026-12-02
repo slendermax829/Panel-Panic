@@ -4,8 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:panel_puzzle/custom_board/board_entry.dart';
 import 'package:panel_puzzle/game/board.dart';
+import 'package:panel_puzzle/game/game_config.dart';
 import 'package:panel_puzzle/game/titleScreen.dart';
 import 'package:panel_puzzle/shared/GameTransition.dart';
+import 'package:pixelarticons/pixel.dart';
 
 class CustomGame extends StatefulWidget {
   static final _maxTime = Duration(hours: 99, minutes: 99, seconds: 99).inMilliseconds;
@@ -18,49 +20,44 @@ class CustomGame extends StatefulWidget {
   State<CustomGame> createState() => _CustomGameState();
 }
 
-class _CustomGameState extends State<CustomGame> {
+class _CustomGameState extends State<CustomGame> with GameConfig{
   final Stopwatch _stopwatch = Stopwatch();
   Timer? _timer;
-
-  late final int? _gridSize;
-
-  late final List<bool> _startingBoard;
-  late final List<bool> _targetBoard;
+  Duration? _bestTime;
 
   late List<bool> _playerBoard;
 
-  Duration? _bestTime;
-
-  late int _moves;
-
-  bool _isSolved = false;
-  bool _isFailed = false;
-
-  final Set<int> _pendingVictoryPanels = {};
-  final Set<int> _pendingFailedPanels = {};
-  final Set<int> _failedPanels = {};
 
   bool get _validBoard =>
-      _gridSize != null &&
-      _gridSize > 0 &&
-      _startingBoard.length == _gridSize * _gridSize &&
-      _targetBoard.length == _startingBoard.length &&
-      (_moves > 0 || listEquals(_startingBoard, _targetBoard));
+      gridSize > 0 &&
+      startingBoard.length == numOfPanels &&
+      targetBoard.length == startingBoard.length &&
+      (moves > 0 || listEquals(startingBoard, targetBoard));
 
   int get _numOfPanels => (widget.board.gridSize! * widget.board.gridSize!);
 
   @override
   void initState() {
     super.initState();
-    _gridSize = widget.board.gridSize;
-    _startingBoard = List.of(widget.board.startBoard ?? []);
-    _targetBoard = List.of(widget.board.endBoard ?? []);
-    _playerBoard = List.of(_startingBoard);
-    _bestTime = widget.board.clearTime;
-    _moves = widget.board.steps!.length;
+    generateNewPuzzle();
     _startTimer();
     if (_validBoard) _startAttempt();
   }
+
+  @override
+  void generateNewPuzzle() {
+    setState((){
+      gridSize = widget.board.gridSize ?? 3;
+      startingBoard = List.of(widget.board.startBoard ?? []);
+      targetBoard = List.of(widget.board.endBoard ?? []);
+      _playerBoard = List.of(startingBoard);
+      _bestTime = widget.board.clearTime;
+      moves = widget.board.steps!.length;
+      _startTimer();
+      if(_validBoard) _startAttempt();
+    });
+  }
+
 
   void _startTimer() {
     _timer?.cancel();
@@ -73,77 +70,62 @@ class _CustomGameState extends State<CustomGame> {
   }
 
   void _startAttempt() {
-    if (listEquals(_playerBoard, _targetBoard)) {
+    if (listEquals(_playerBoard, targetBoard)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !_isSolved && listEquals(_playerBoard, _targetBoard)) {
+        if (mounted && !isSolved && listEquals(_playerBoard, targetBoard)) {
           _finishAttempt();
         }
       });
     }
   }
-
-  void _restart() {
+  @override
+  void resetPuzzle() {
     setState(() {
-      _moves = widget.board.steps!.length;
-      _playerBoard = List.of(_startingBoard);
-      _isSolved = false;
-      _isFailed = false;
-      _pendingVictoryPanels.clear();
-      _pendingFailedPanels.clear();
-      _failedPanels.clear();
+      moves = widget.board.steps!.length;
+      _playerBoard = List.of(startingBoard);
+      isSolved = false;
+      isFailed = false;
+      pendingVictoryPanels.clear();
+      pendingFailedPanels.clear();
+      failedPanels.clear();
       _startAttempt();
     });
   }
 
-  void _onPlayerTap(int index) {
-    if (_isSolved || _isFailed || _moves <= 0) return;
+  @override
+  void onPlayerTap(int index) {
+    if (isSolved || isFailed || moves <= 0) return;
     setState(() {
-      _applyFlipLogic(_playerBoard, index);
-      _moves--;
-      _isSolved = listEquals(_playerBoard, _targetBoard);
+      applyFlipLogic(_playerBoard, index);
+      moves--;
+      isSolved = listEquals(_playerBoard, targetBoard);
 
-      if(_isSolved){
+      if(isSolved){
         _stopwatch.stop();
         _timer?.cancel();
-        _pendingVictoryPanels
+        pendingVictoryPanels
           ..clear()
           ..addAll(List.generate(_numOfPanels, (index) => index));
-      }else if (_moves == 0){
-        _isFailed = true;
-        _failedPanels
+      }else if (moves == 0){
+        isFailed = true;
+        failedPanels
           ..clear()
           ..addAll(
             List.generate(_numOfPanels, (index) => index).where(
-              (index) => _playerBoard[index] != _targetBoard[index],
+              (index) => _playerBoard[index] != targetBoard[index],
             ),
           );
         
-        _pendingFailedPanels
+        pendingFailedPanels
           ..clear()
-          ..addAll(_failedPanels);
+          ..addAll(failedPanels);
       }   
     });
   }
 
-  void _applyFlipLogic(List<bool> board, int index){
-    final int centerRow = index ~/ widget.board.gridSize!;
-    final int centerCol = index % widget.board.gridSize!;
-
-    for(int rowOffset = -1; rowOffset <= 1; rowOffset++){
-      for(int colOffset = -1; colOffset <= 1; colOffset++){
-        final int targetRow = centerRow + rowOffset;
-        final int targetCol = centerCol + colOffset;
-
-        if(targetRow >= 0 && targetRow < widget.board.gridSize! && targetCol >= 0 && targetCol < widget.board.gridSize!){
-          final int targetIndex = targetRow * widget.board.gridSize! + targetCol;
-          board[targetIndex] = !board[targetIndex];
-        }
-      }
-    }
-  }
-
-  void _navigateBack() async {
-    final confirm = _isSolved 
+  @override
+  void navigateBack() async {
+    final confirm = isSolved 
       ? true 
       : await showDialog<bool>(
             barrierDismissible: false,
@@ -192,7 +174,7 @@ class _CustomGameState extends State<CustomGame> {
     _stopwatch.stop();
     _timer?.cancel();
     final time = _stopwatch.elapsed;
-    setState(() => _isSolved = true);
+    setState(() => isSolved = true);
 
     String? saveError;
     try {
@@ -234,7 +216,7 @@ class _CustomGameState extends State<CustomGame> {
           FilledButton(
             onPressed: () {
               Navigator.of(context).pop();
-              _navigateBack();
+              navigateBack();
             },
             child: const Text('Back to menu'),
           ),
@@ -243,15 +225,17 @@ class _CustomGameState extends State<CustomGame> {
     );
   }
 
-  void _onVictoryComplete(int index) {
-    if (!mounted || !_isSolved || !_pendingVictoryPanels.remove(index)) return;
-    if (_pendingVictoryPanels.isEmpty) _finishAttempt();
+  @override
+  void onVictoryComplete(int index) {
+    if (!mounted || !isSolved || !pendingVictoryPanels.remove(index)) return;
+    if (pendingVictoryPanels.isEmpty) _finishAttempt();
   }
 
-  void _onFailedComplete(int index){
-    if (!mounted || !_isFailed || !_pendingFailedPanels.remove(index)) return;
-    if (_pendingFailedPanels.isEmpty) {
-      _restart();
+  @override
+  void onFailedComplete(int index){
+    if (!mounted || !isFailed || !pendingFailedPanels.remove(index)) return;
+    if (pendingFailedPanels.isEmpty) {
+      resetPuzzle();
     }
   }
 
@@ -270,7 +254,7 @@ class _CustomGameState extends State<CustomGame> {
         automaticallyImplyLeading: false,
         leading: IconButton(
           tooltip: 'Back to Title Screen',
-          onPressed: () => _navigateBack(), 
+          onPressed: () => navigateBack(), 
           icon: Icon(Icons.arrow_back_ios)
         ),
         title: Text(
@@ -281,8 +265,8 @@ class _CustomGameState extends State<CustomGame> {
         actions: [
           IconButton(
             tooltip: 'Restart Puzzle',
-            onPressed: _isSolved ? null : _restart, 
-            icon: Icon(Icons.restart_alt)
+            onPressed: isSolved ? null : resetPuzzle, 
+            icon: Icon(Pixel.reload)
           )
         ],
       ),
@@ -326,7 +310,7 @@ class _CustomGameState extends State<CustomGame> {
                                 ),
                                 FittedBox(
                                   child: Text(
-                                    '$_moves',
+                                    '$moves',
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 25,
@@ -344,12 +328,12 @@ class _CustomGameState extends State<CustomGame> {
                               child: AspectRatio(
                                 aspectRatio: 1,
                                 child: Board(
-                                  boardSize: _gridSize!,
-                                  panels: _targetBoard,
+                                  boardSize: gridSize,
+                                  panels: targetBoard,
                                   isInteractive: false,
-                                  isVictory: _isSolved,
-                                  failedPanels: _failedPanels,
-                                  onVictoryComplete: _onVictoryComplete,
+                                  isVictory: isSolved,
+                                  failedPanels: failedPanels,
+                                  onVictoryComplete: onVictoryComplete,
                                 ),
                               ),
                             ),
@@ -416,14 +400,14 @@ class _CustomGameState extends State<CustomGame> {
                         child: AspectRatio(
                           aspectRatio: 1,
                           child: Board(
-                            boardSize: _gridSize,
+                            boardSize: gridSize,
                             panels: _playerBoard,
-                            isInteractive: !_isSolved && !_isFailed,
-                            onPanelTap: _onPlayerTap,
-                            isVictory: _isSolved,
-                            failedPanels: _failedPanels,
-                            onVictoryComplete: _onVictoryComplete,
-                            onFailedComplete: _onFailedComplete,
+                            isInteractive: !isSolved && !isFailed,
+                            onPanelTap: onPlayerTap,
+                            isVictory: isSolved,
+                            failedPanels: failedPanels,
+                            onVictoryComplete: onVictoryComplete,
+                            onFailedComplete: onFailedComplete,
                           ),
                         ),
                       ),

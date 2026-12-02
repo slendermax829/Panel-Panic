@@ -359,8 +359,7 @@ class _TitleScreenState extends State<TitleScreen> {
                               hoverColor: Colors.transparent,
                               splashColor: Colors.transparent,
                               onTap: () {
-                                if(RandomGame.scoreStreak > 0) RandomGame.scoreStreak = 0;
-                                RandomGame.gridSize = 3;
+                                RandomGame.resetRandomGame();
                                 RandomGame.setScrambledMoves();
                                 
                                 final box = context.findRenderObject()! as RenderBox;

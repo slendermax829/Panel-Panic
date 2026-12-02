@@ -33,7 +33,6 @@ class Board extends StatefulWidget {
 
 class _BoardState extends State<Board> with SingleTickerProviderStateMixin{
   SpriteAnimationController? _boardController;
-  Object? _loadError;
 
   int _hoveredPanelIndex = -1;
 

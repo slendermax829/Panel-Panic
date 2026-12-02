@@ -354,9 +354,9 @@ class _BoardCreationModeState extends State<BoardCreationMode> {
         backgroundColor: Colors.purple.shade300,
         foregroundColor: Colors.white,
         tooltip: 'Reset Board',
-        child: const Icon(Pixel.reload),
         onPressed: _resetBoard,
         shape: CircleBorder(side: BorderSide(color: Colors.yellow, width: 2.5)),
+        child: const Icon(Pixel.reload),
       ),
       drawer: Drawer(
         child: Column(

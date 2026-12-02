@@ -14,7 +14,7 @@ class MusicPlayer {
         asset.startsWith('assets/music/') && asset.endsWith('/$filename.mp3'));
 
     await _musicPlayer.setAsset(musicPath);
-    await _musicPlayer.setVolume(.45);
+    await _musicPlayer.setVolume(.40);
     await _musicPlayer.setLoopMode(LoopMode.one); // Loop
     await _musicPlayer.play();
   }

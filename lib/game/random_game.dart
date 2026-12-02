@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:panel_puzzle/game/board.dart';
+import 'package:panel_puzzle/game/game_config.dart';
 import 'package:panel_puzzle/game/titleScreen.dart';
 import 'package:panel_puzzle/shared/GameTransition.dart';
 import 'package:panel_puzzle/shared/highscore.dart';
@@ -9,7 +10,7 @@ import 'package:panel_puzzle/shared/highscore.dart';
 class RandomGame extends StatefulWidget {
   static final Random _rand = Random();
 
-  static int gridSize = 4;
+  static int _streakGridSize = 3;
   static int _scrambledMoves = 1;
 
   static const int _tries = 3;
@@ -22,45 +23,41 @@ class RandomGame extends StatefulWidget {
 
   static void _setBoardSize(){
     if(scoreStreak % 5 == 0){
-      gridSize++;
+      _streakGridSize++;
     }
   }
 
   const RandomGame({super.key});
 
+  static void resetRandomGame(){
+    _streakGridSize = 3;
+    scoreStreak = 0;
+  }
+
   @override
   State<RandomGame> createState() => _RandomGameState();
 }
 
-class _RandomGameState extends State<RandomGame> {
+class _RandomGameState extends State<RandomGame> with GameConfig{
   late List<bool> _initialTargetBoard;
   late List<bool> _initialPlayerBoard;
 
-  late List<bool> _targetBoard;
   late List<bool> _playerBoard;
 
-  late int _moves;
   late int _tries;
 
-  bool _isSolved = false;
-  bool _isFailed = false;
-
-  final Set<int> _pendingVictoryPanels = {};
-  final Set<int> _pendingFailedPanels = {};
-  final Set<int> _failedPanels = {};
-
-  int get _numOfPanels => (RandomGame.gridSize * RandomGame.gridSize);
 
   @override
   void initState() {
-    _moves = RandomGame._scrambledMoves;
+    moves = RandomGame._scrambledMoves;
     _tries = RandomGame._tries;
-    _generateNewPuzzle();
+    generateNewPuzzle();
 
     super.initState();
   }
 
-  void _navigateBack() async {
+  @override
+  void navigateBack() async {
     final bool? confirm = await showDialog<bool>(
             barrierDismissible: false,
             context: context,
@@ -103,23 +100,25 @@ class _RandomGameState extends State<RandomGame> {
       );
     }
   }
-  
-  void _generateNewPuzzle(){
+
+  @override
+  void generateNewPuzzle(){
+    gridSize = RandomGame._streakGridSize;
     final Random rand = Random();
-    final List<bool> startingBoard = List.generate(_numOfPanels, (_) => rand.nextBool());
+    final List<bool> startingBoard = List.generate(numOfPanels, (_) => rand.nextBool());
 
     setState(() {
       _playerBoard = List.from(startingBoard);
-      _targetBoard = _setBoardIndices(List.from(startingBoard));
+      targetBoard = _setBoardIndices(List.from(startingBoard));
       _initialPlayerBoard = List.from(_playerBoard);
-      _initialTargetBoard = List.from(_targetBoard);
-      _moves = RandomGame._scrambledMoves;
+      _initialTargetBoard = List.from(targetBoard);
+      moves = RandomGame._scrambledMoves;
       _tries = RandomGame._tries;
-      _isSolved = false;
-      _isFailed = false;
-      _pendingVictoryPanels.clear();
-      _pendingFailedPanels.clear();
-      _failedPanels.clear();
+      isSolved = false;
+      isFailed = false;
+      pendingVictoryPanels.clear();
+      pendingFailedPanels.clear();
+      failedPanels.clear();
     });
   }
 
@@ -128,73 +127,75 @@ class _RandomGameState extends State<RandomGame> {
     final Set<int> chosenIndices = {};
 
     while(chosenIndices.length < RandomGame._scrambledMoves){
-      chosenIndices.add(rand.nextInt(_numOfPanels));
+      chosenIndices.add(rand.nextInt(numOfPanels));
     }
 
     for(final int index in chosenIndices){
-      _applyFlipLogic(board, index);
+      applyFlipLogic(board, index);
     }
 
     return board;
   }
 
-  void _applyFlipLogic(List<bool> board, int index){
-    final int centerRow = index ~/ RandomGame.gridSize;
-    final int centerCol = index % RandomGame.gridSize;
+  // void _applyFlipLogic(List<bool> board, int index){
+  //   final int centerRow = index ~/ RandomGame.gridSize;
+  //   final int centerCol = index % RandomGame.gridSize;
 
-    for(int rowOffset = -1; rowOffset <= 1; rowOffset++){
-      for(int colOffset = -1; colOffset <= 1; colOffset++){
-        final int targetRow = centerRow + rowOffset;
-        final int targetCol = centerCol + colOffset;
+  //   for(int rowOffset = -1; rowOffset <= 1; rowOffset++){
+  //     for(int colOffset = -1; colOffset <= 1; colOffset++){
+  //       final int targetRow = centerRow + rowOffset;
+  //       final int targetCol = centerCol + colOffset;
 
-        if(targetRow >= 0 && targetRow < RandomGame.gridSize && targetCol >= 0 && targetCol < RandomGame.gridSize){
-          final int targetIndex = targetRow * RandomGame.gridSize + targetCol;
-          board[targetIndex] = !board[targetIndex];
-        }
-      }
-    }
-  }
+  //       if(targetRow >= 0 && targetRow < RandomGame.gridSize && targetCol >= 0 && targetCol < RandomGame.gridSize){
+  //         final int targetIndex = targetRow * RandomGame.gridSize + targetCol;
+  //         board[targetIndex] = !board[targetIndex];
+  //       }
+  //     }
+  //   }
+  // }
 
-  void _onPlayerTap(int index){
+  @override
+  void onPlayerTap(int index){
     // Can only tap if game isn't solved and player has moves left and tries left
-    if(_isSolved || _moves <= 0 || _tries <= 0) return;
+    if(isSolved || moves <= 0 || _tries <= 0) return;
 
     setState((){
-      _applyFlipLogic(_playerBoard, index);
-      _moves--;
-      _isSolved = listEquals(_playerBoard, _targetBoard);
+      applyFlipLogic(_playerBoard, index);
+      moves--;
+      isSolved = listEquals(_playerBoard, targetBoard);
 
-      if (_isSolved) {
-        _pendingVictoryPanels
+      if (isSolved) {
+        pendingVictoryPanels
           ..clear()
-          ..addAll(List.generate(_numOfPanels, (index) => index));
+          ..addAll(List.generate(numOfPanels, (index) => index));
 
-      } else if (_moves == 0) {
+      } else if (moves == 0) {
         _tries--;
-        _isFailed = true;
-        _failedPanels
+        isFailed = true;
+        failedPanels
           ..clear()
           ..addAll(
-            List.generate(_numOfPanels, (index) => index).where(
-              (index) => _tries == 0 || _playerBoard[index] != _targetBoard[index],
+            List.generate(numOfPanels, (index) => index).where(
+              (index) => _tries == 0 || _playerBoard[index] != targetBoard[index],
             ),
           );
 
-        _pendingFailedPanels
+        pendingFailedPanels
           ..clear()
-          ..addAll(_failedPanels);
+          ..addAll(failedPanels);
       }
     });
   }
-
-  void _onVictoryComplete(int index) {
-    if (!mounted || !_isSolved || !_pendingVictoryPanels.remove(index)) return;
-    if (_pendingVictoryPanels.isEmpty) _showWinDialog();
+  @override
+  void onVictoryComplete(int index) {
+    if (!mounted || !isSolved || !pendingVictoryPanels.remove(index)) return;
+    if (pendingVictoryPanels.isEmpty) _showWinDialog();
   }
 
-  void _onFailedComplete(int index){
-    if (!mounted || !_isFailed || !_pendingFailedPanels.remove(index)) return;
-    if (_pendingFailedPanels.isEmpty) {
+  @override
+  void onFailedComplete(int index){
+    if (!mounted || !isFailed || !pendingFailedPanels.remove(index)) return;
+    if (pendingFailedPanels.isEmpty) {
       if (_tries == 0) {
         _showGameOverDialog();
       } else {
@@ -217,6 +218,7 @@ class _RandomGameState extends State<RandomGame> {
               Text('Your current streak: ${RandomGame.scoreStreak+1}')
             ],
           ),
+          actionsAlignment: .center,
           actions: [
             FilledButton(
               onPressed:() {
@@ -226,7 +228,7 @@ class _RandomGameState extends State<RandomGame> {
                   onMidPoint: () {
                     RandomGame.setScrambledMoves();
                     RandomGame._setBoardSize();
-                    _generateNewPuzzle();
+                    generateNewPuzzle();
                     navigator.pop(PageRouteBuilder<void>(
                       transitionDuration: Duration.zero,
                       reverseTransitionDuration: Duration.zero,
@@ -262,7 +264,7 @@ class _RandomGameState extends State<RandomGame> {
           FilledButton(
             onPressed:() {
               Navigator.of(context).pop();
-              _resetCurrentPuzzle();
+              resetPuzzle();
             },
             child: const Text('Confirm')
           )
@@ -322,15 +324,16 @@ class _RandomGameState extends State<RandomGame> {
     );
   }
 
-  void _resetCurrentPuzzle(){
+  @override
+  void resetPuzzle(){
     setState((){
       _playerBoard = List.from(_initialPlayerBoard);
-      _targetBoard = List.from(_initialTargetBoard);
-      _moves = RandomGame._scrambledMoves;
-      _isSolved = false;
-      _isFailed = false;
-      _pendingFailedPanels.clear();
-      _failedPanels.clear();
+      targetBoard = List.from(_initialTargetBoard);
+      moves = RandomGame._scrambledMoves;
+      isSolved = false;
+      isFailed = false;
+      pendingFailedPanels.clear();
+      failedPanels.clear();
     });
   }
 
@@ -343,7 +346,7 @@ class _RandomGameState extends State<RandomGame> {
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios),
           tooltip: 'Back to menu',
-          onPressed: () => _navigateBack(),
+          onPressed: () => navigateBack(),
         ),
         title: const Text('Random Game', style: TextStyle(fontFamily: 'GameFonts', fontSize: 36),),
         titleTextStyle: TextStyle(
@@ -413,13 +416,13 @@ class _RandomGameState extends State<RandomGame> {
                         child: AspectRatio(
                           aspectRatio: 1,
                           child: Board(
-                            boardSize: RandomGame.gridSize,
-                            panels: _targetBoard,
+                            boardSize: gridSize,
+                            panels: targetBoard,
                             isInteractive: false,
-                            isVictory: _isSolved,
-                            failedPanels: _failedPanels,
-                            onFailedComplete: _onFailedComplete,
-                            onVictoryComplete: _onVictoryComplete,
+                            isVictory: isSolved,
+                            failedPanels: failedPanels,
+                            onFailedComplete: onFailedComplete,
+                            onVictoryComplete: onVictoryComplete,
                           ),
                         ),
                       ),
@@ -480,7 +483,7 @@ class _RandomGameState extends State<RandomGame> {
                           ),
                           FittedBox(
                             child: Text(
-                              '$_moves',
+                              '$moves',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 25,
@@ -498,14 +501,14 @@ class _RandomGameState extends State<RandomGame> {
                         child: AspectRatio(
                           aspectRatio: 1,
                           child: Board(
-                            boardSize: RandomGame.gridSize,
+                            boardSize: gridSize,
                             panels: _playerBoard,
                             isInteractive: true,
-                            onPanelTap: _onPlayerTap,
-                            isVictory: _isSolved,
-                            failedPanels: _failedPanels,
-                            onVictoryComplete: _onVictoryComplete,
-                            onFailedComplete: _onFailedComplete,
+                            onPanelTap: onPlayerTap,
+                            isVictory: isSolved,
+                            failedPanels: failedPanels,
+                            onVictoryComplete: onVictoryComplete,
+                            onFailedComplete: onFailedComplete,
                           ),
                         ),
                       ),

@@ -123,6 +123,7 @@ class SpriteDataCollection{
 
       final x = double.parse(element.getAttribute('x')!);
       final y = double.parse(element.getAttribute('y')!);
+      
       final width = double.parse(element.getAttribute('width')!);
       final height = double.parse(element.getAttribute('height')!);
 

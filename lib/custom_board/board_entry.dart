@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
-import 'package:panel_puzzle/game/board.dart';
 import 'package:path_provider/path_provider.dart';
 
 class BoardEntry {

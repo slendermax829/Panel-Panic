@@ -26,8 +26,14 @@ Future<void> main() async {
   debugPrint('\nBoard Json File exists: $response');
 
   if(response == false){
-    debugPrint('Board Json File does not exists');
-    exit(1); // Safe exit on error code 1 if file could not be created
+    debugPrint('Board Json File could not be created, Creating new one.');
+    var written = await BoardJsonWriter.doesExist();
+    if(written){
+      debugPrint('Created new Json File');
+    }else{
+      debugPrint('Error creating new Json File');
+      exit(1);
+    }
   }
 
   runApp(const MyApp());
@@ -67,7 +73,13 @@ class MyApp extends StatelessWidget {
           shape: BoxBorder.all(color: Colors.yellow, width: 3)
         ),
         fontFamily: 'GameFonts',
-        
+        snackBarTheme: SnackBarThemeData(
+          contentTextStyle: TextStyle(
+            fontFamily: 'GameFonts',
+            fontSize: 20,
+            wordSpacing: 1.75
+          )
+        )
       ),
       builder: (context, child) {
         return Stack(
