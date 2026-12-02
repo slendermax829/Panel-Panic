@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:panel_puzzle/game/random_game.dart';
 import 'package:panel_puzzle/game/titleScreen.dart';
 import 'package:panel_puzzle/main.dart';
-import 'package:panel_puzzle/shared/GameTransition.dart';
+import 'package:panel_puzzle/shared/transition.dart';
 
 void main() {
   testWidgets('title and menu cards are visible, separate, and tappable', (tester) async {

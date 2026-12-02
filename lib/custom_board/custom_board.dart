@@ -1,19 +1,34 @@
 import 'package:flutter/material.dart';
-import 'package:panel_puzzle/custom_board/board_creation_mode.dart';
+import 'package:panel_puzzle/custom_board/board_creation.dart';
 import 'package:panel_puzzle/custom_board/custom_panel.dart';
 import 'package:panel_puzzle/sprite/sprite.dart';
 import 'package:panel_puzzle/sprite/sprite_animation_controller.dart';
 import 'package:panel_puzzle/sprite/sprite_data.dart';
 
+/// The animated board.
+///
+/// Draws the board sprite with a square grid of [CustomPanel]s on top.
 class CustomBoard extends StatefulWidget {
+  /// Name of the sprite atlas used for the board frame.
   final _filename = 'Board';
 
+  /// Number of panels per side of the grid.
   final int boardSize;
+
+  /// Panel states (`true` is flipped).
   final List<bool> panels;
+
+  /// Called with the index of a tapped panel. Panels ignore taps if `null`.
   final ValueChanged<int>? onPanelTap;
-  final CustomMode mode;
+
+  /// The editing mode, which sets the hover border color.
+  final BoardMode mode;
+
+  /// Index of the panel that can't be tapped in [BoardMode.Puzzle], shown with
+  /// the "wrong panel" frame, or `null` for none.
   final int? blockedPanel;
 
+  /// Creates a board with [boardSize] x [boardSize] panels taken from [panels].
   CustomBoard({
     super.key,
     required this.boardSize,
@@ -27,10 +42,11 @@ class CustomBoard extends StatefulWidget {
   State<CustomBoard> createState() => _CustomBoardState();
 }
 
-class _CustomBoardState extends State<CustomBoard>
-    with SingleTickerProviderStateMixin {
+class _CustomBoardState extends State<CustomBoard> with SingleTickerProviderStateMixin {
+  /// The Custom Board's dedicated animation controller
   SpriteAnimationController? _boardController;
 
+  /// Index of the panel under the mouse, `-1` if none has been hovered.
   int _hoveredPanelIndex = -1;
 
   @override
@@ -45,6 +61,7 @@ class _CustomBoardState extends State<CustomBoard>
     super.dispose();
   }
 
+  /// Loads the board atlas and starts the looping `board` animation.
   void _setup() async {
     final atlas = await SpriteDataCollection.acquireData(widget._filename);
     if (!mounted) return;
@@ -52,7 +69,7 @@ class _CustomBoardState extends State<CustomBoard>
     final controller = SpriteAnimationController(atlas: atlas, vsync: this);
 
     try {
-      controller.play('board', loop: true, fps: 24);
+      controller.play('board', loop: true, fps: 24); // plays the animation
     } catch (_) {
       controller.dispose();
     }

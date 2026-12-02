@@ -5,14 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:panel_puzzle/custom_board/board_entry.dart';
 import 'package:panel_puzzle/game/titleScreen.dart';
 import 'package:panel_puzzle/shared/background.dart';
-import 'package:panel_puzzle/shared/GameTransition.dart';
+import 'package:panel_puzzle/shared/transition.dart';
 import 'package:panel_puzzle/shared/musicplayer.dart';
 import 'package:panel_puzzle/sprite/sprite_data.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   debugPrint('Loading Assets...');
-  await SpriteDataCollection.loadAll();
+  await SpriteDataCollection.loadAll(); // loads all sprites from 'assets/sprites
 
   debugPrint('Done loading assets');
   debugPrint('Assets Loaded: ${SpriteDataCollection.numOfAssetsLoaded}\n');
@@ -21,7 +22,7 @@ Future<void> main() async {
     debugPrint('Sprite Asset Name: $name');
   }
 
-  var response = await BoardJsonWriter.doesExist();
+  var response = await BoardJsonWriter.doesExist(); // writes a new json file if it doesn't exist
 
   debugPrint('\nBoard Json File exists: $response');
 
@@ -37,7 +38,7 @@ Future<void> main() async {
   }
 
   runApp(const MyApp());
-  unawaited(_startMusic());
+  unawaited(_startMusic()); // plays the music
 }
 
 Future<void> _startMusic() async {
@@ -55,8 +56,7 @@ Future<void> _startMusic() async {
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
-  // This widget is the root of your application.
+  
   @override
   Widget build(BuildContext context) {
     return MaterialApp(

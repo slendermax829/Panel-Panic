@@ -2,15 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:panel_puzzle/sprite/sprite.dart';
 import 'package:panel_puzzle/sprite/sprite_animation_controller.dart';
 import 'package:panel_puzzle/sprite/sprite_data.dart';
+
+/// A single animated panel of the game board.
+///
+/// Plays a flip animation when [isFlipped] changes, and the victory or failure
+/// animation when [isVictory] or [isFailed] is set.
 class Panel extends StatefulWidget {
+  /// Name of the sprite atlas used for the panel.
   final String _filename = 'Panel';
 
+  /// Whether the panel is in its flipped state.
   final bool isFlipped;
+
+  /// Whether the panel plays its victory ("clear panel") animation.
   final bool isVictory;
+
+  /// Whether the panel plays its failure ("wrong panel") animation.
   final bool isFailed;
+
+  /// Called when the victory animation finishes.
   final VoidCallback? onVictoryComplete;
+
+  /// Called when the failure animation finishes.
   final VoidCallback? onFailedComplete;
 
+  /// Creates a panel for the game board.
   const Panel.game({
     super.key,
     required this.isFlipped,
@@ -20,16 +36,15 @@ class Panel extends StatefulWidget {
     this.onFailedComplete
   });
 
-  // const Panel.editor({
-
-  // });
-
   @override
   State<Panel> createState() => _PanelState();
 }
 
 class _PanelState extends State<Panel> with SingleTickerProviderStateMixin{
+  /// Drives the panel sprite, or `null` until the atlas has loaded.
   SpriteAnimationController? _panelController;
+
+  /// The error thrown while loading the atlas, shown in place of the sprite.
   Object? _loadError;
 
   @override
@@ -67,6 +82,7 @@ class _PanelState extends State<Panel> with SingleTickerProviderStateMixin{
     super.dispose();
   }
 
+  /// Loads the panel atlas and shows the animation that matches the initial state.
   Future<void> _setup() async{
     try{
       final atlas = await SpriteDataCollection.acquireData(widget._filename);
@@ -104,10 +120,16 @@ class _PanelState extends State<Panel> with SingleTickerProviderStateMixin{
     }
   }
 
+  /// Frame prefix for the current flip state.
   String get _currentPrefix => widget.isFlipped ? 'panel_flip_1' : 'panel_flip_2';
+
+  /// Frame prefix for the victory animation.
   String get _clearPrefix => 'clear panel';
+
+  /// Frame prefix for the failure animation.
   String get _failedPrefix => 'wrong panel';
 
+  /// Pauses [controller] on the last frame of the current flip state.
   void _showCurrentFrame(SpriteAnimationController controller) {
     final frame = controller.atlas.frameCollection.getFramesByPrefix(prefix: _currentPrefix).last;
 
@@ -115,6 +137,7 @@ class _PanelState extends State<Panel> with SingleTickerProviderStateMixin{
     controller.pause();
   }
 
+  /// Plays the flip animation once then settles on the static frame.
   void _flipPanel(){
     _panelController?.play(
       _currentPrefix,
@@ -127,6 +150,8 @@ class _PanelState extends State<Panel> with SingleTickerProviderStateMixin{
     );
   }
 
+  /// Plays the victory animation, then calls
+  /// [Panel.onVictoryComplete] if the panel is still in victory.
   void _showVictory(SpriteAnimationController controller){
     controller.play(
       _clearPrefix,
@@ -139,6 +164,8 @@ class _PanelState extends State<Panel> with SingleTickerProviderStateMixin{
     );
   }
 
+  /// Plays the failure animation then calls
+  /// [Panel.onFailedComplete] if the panel is still failed.
   void _showFailed(SpriteAnimationController controller){
     controller.play(
       _failedPrefix,
