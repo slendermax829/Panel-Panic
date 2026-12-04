@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:panel_puzzle/custom_board/board_creation.dart';
-import 'package:panel_puzzle/custom_board/board_entry.dart';
+import 'package:panel_puzzle/shared/board_entry.dart';
 import 'package:panel_puzzle/game/custom_game.dart';
 import 'package:panel_puzzle/game/random_game.dart';
 import 'package:panel_puzzle/shared/transition.dart';

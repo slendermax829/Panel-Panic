@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:panel_puzzle/custom_board/board_entry.dart';
+import 'package:panel_puzzle/shared/board_entry.dart';
 import 'package:panel_puzzle/custom_board/custom_board.dart';
 import 'package:panel_puzzle/shared/transition.dart';
 import 'package:pixelarticons/pixel.dart';
@@ -24,10 +24,13 @@ enum BoardMode {
 /// be saved, and deleted when editing, through [BoardJsonWriter].
 class BoardCreationMode extends StatefulWidget {
   /// Id of the saved board to edit, or `null` to create a new board.
-  final int? entryId;
+  final int? _entryId;
 
   /// Creates the board creation screen, editing the board with [entryId] if one is given.
-  BoardCreationMode({super.key, this.entryId});
+  BoardCreationMode({
+    super.key, 
+    int? entryId
+  }) : this._entryId = entryId;
 
   @override
   State<BoardCreationMode> createState() => _BoardCreationModeState();
@@ -96,7 +99,7 @@ class _BoardCreationModeState extends State<BoardCreationMode> {
     _board = List.from(_designBoard);
     _steps = [];
 
-    final id = _entryId = widget.entryId;
+    final id = _entryId = widget._entryId;
     if (id != null) _loadExistingBoard(id); // current board is saved from json file
   }
 
@@ -213,7 +216,7 @@ class _BoardCreationModeState extends State<BoardCreationMode> {
 
     if (mounted && confirm!) {
       try {
-        await BoardJsonWriter.deleteEntry(widget.entryId!);
+        await BoardJsonWriter.deleteEntry(widget._entryId!);
         if (!mounted) return;
         _isSaved = true;
         _exit();
@@ -532,7 +535,7 @@ class _BoardCreationModeState extends State<BoardCreationMode> {
                         onPressed: () => _saveBoard(),
                         label: const Text('Save'),
                       ),
-                      if (widget.entryId != null)
+                      if (widget._entryId != null)
                         FilledButton.icon(
                           style: FilledButton.styleFrom(
                             backgroundColor: Colors.redAccent,

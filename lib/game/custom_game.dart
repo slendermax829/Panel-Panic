@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:panel_puzzle/custom_board/board_entry.dart';
+import 'package:panel_puzzle/shared/board_entry.dart';
 import 'package:panel_puzzle/game/board.dart';
 import 'package:panel_puzzle/game/game_config.dart';
-import 'package:panel_puzzle/game/titleScreen.dart';
+import 'package:panel_puzzle/titleScreen.dart';
 import 'package:panel_puzzle/shared/transition.dart';
 import 'package:pixelarticons/pixel.dart';
 

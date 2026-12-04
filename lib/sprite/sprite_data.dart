@@ -135,9 +135,9 @@ class SpriteDataCollection {
       );
     }
 
-    final image = await atlasSourceImage(images.single);
+    final image = await _atlasSourceImage(images.single);
     try {
-      final spriteFrames = await atlasSpriteFrames(xmlFiles.single);
+      final spriteFrames = await _atlasSpriteFrames(xmlFiles.single);
       return SpriteAtlasData(image: image, frameCollection: spriteFrames);
     } catch (_) {
       image.dispose();
@@ -146,7 +146,7 @@ class SpriteDataCollection {
   }
 
   /// Decodes the atlas image at the asset path [imgPath].
-  static Future<ui.Image> atlasSourceImage(String imgPath) async {
+  static Future<ui.Image> _atlasSourceImage(String imgPath) async {
     final ByteData data = await rootBundle.load(imgPath);
     final Uint8List bytes = data.buffer.asUint8List();
 
@@ -156,7 +156,7 @@ class SpriteDataCollection {
   /// Parses the `SubTexture` entries of the atlas XML at the asset path [xmlPath] into frames.
   /// 
   /// Returns the [SpriteFrameCollection] of frames.
-  static Future<SpriteFrameCollection> atlasSpriteFrames(String xmlPath) async {
+  static Future<SpriteFrameCollection> _atlasSpriteFrames(String xmlPath) async {
     final xmlString = await rootBundle.loadString(xmlPath);
     final xmlDoc = XmlDocument.parse(xmlString);
 

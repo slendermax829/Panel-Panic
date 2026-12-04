@@ -9,16 +9,16 @@ class MusicPlayer {
   /// Name of the track to be played.
   ///
   /// The file is looked up from `assets/music/`.
-  static final String filename = 'dire dire docks';
+  static final String _filename = 'dire dire docks';
 
-  /// Loads the track named [filename] and plays it.
+  /// Loads the track named [_filename] and plays it.
   static Future<void> play() async{
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
 
     final assets = manifest.listAssets();
 
     final musicPath = assets.firstWhere((asset) =>
-        asset.startsWith('assets/music/') && asset.endsWith('/$filename.mp3'));
+        asset.startsWith('assets/music/') && asset.endsWith('/$_filename.mp3'));
 
     await _musicPlayer.setAsset(musicPath);
     await _musicPlayer.setVolume(.40); // volume is 40% change it's loud or not

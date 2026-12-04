@@ -65,13 +65,11 @@ class _PanelState extends State<Panel> with SingleTickerProviderStateMixin{
       final controller = _panelController;
       if (controller != null) _showFailed(controller);
 
-    } else if (!widget.isVictory && !widget.isFailed &&
-        (oldWidget.isVictory || oldWidget.isFailed)) {
+    } else if (!widget.isVictory && !widget.isFailed && (oldWidget.isVictory || oldWidget.isFailed)) {
       final controller = _panelController;
       if (controller != null) _showCurrentFrame(controller);
 
-    } else if (!widget.isVictory && !widget.isFailed &&
-        oldWidget.isFlipped != widget.isFlipped) {
+    } else if (!widget.isVictory && !widget.isFailed && oldWidget.isFlipped != widget.isFlipped) {
       _flipPanel();
     }
   }

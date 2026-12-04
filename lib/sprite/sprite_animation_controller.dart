@@ -63,11 +63,6 @@ class SpriteAnimationController extends ChangeNotifier {
     _ticker = vsync.createTicker(_onTick);
   }
 
-  /// Loads the cached atlas for [filename] through [SpriteDataCollection].
-  Future<SpriteAtlasData> acquireSpriteData(String filename) async {
-    return SpriteDataCollection.acquireData(filename);
-  }
-
   /// Texture name of the frame to show, or an empty string if nothing has been played yet.
   String get currentFrame => _frames.isEmpty ? '' : _frames[_currentIndex];
 
@@ -218,7 +213,7 @@ class SpriteAnimationController extends ChangeNotifier {
 
     final effectiveTimestamp = durationReached ? _durationLimit! : _lastTimestamp;
 
-    final frameDurationMicros = (1000000 / _defaultFps).round(); //fps in ticks
+    final frameDurationMicros = (1000000 / _defaultFps).round(); // fps in ticks
 
     final deltaMicros = effectiveTimestamp.inMicroseconds - _elapsed.inMicroseconds;
 

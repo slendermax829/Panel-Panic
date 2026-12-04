@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:panel_puzzle/custom_board/board_entry.dart';
-import 'package:panel_puzzle/game/titleScreen.dart';
+import 'package:panel_puzzle/shared/board_entry.dart';
+import 'package:panel_puzzle/titleScreen.dart';
 import 'package:panel_puzzle/shared/background.dart';
 import 'package:panel_puzzle/shared/transition.dart';
 import 'package:panel_puzzle/shared/musicplayer.dart';

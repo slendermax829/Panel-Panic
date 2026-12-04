@@ -3,9 +3,6 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
 /// Clips its child to a circle centered on [center].
-///
-/// [fraction] goes from 0 (nothing visible) to 1 (a circle large enough to
-/// cover the whole area, however far [center] is from the corners).
 class CircleRevealClipper extends CustomClipper<Path> {
   /// The center of the circle, in the clipped area's coordinates.
   final Offset center;
@@ -39,14 +36,13 @@ class CircleRevealClipper extends CustomClipper<Path> {
 
 /// A page route that reveals [page] with a growing circle centered on [center].
 class CircleRevealPageRoute<T> extends PageRouteBuilder<T> {
-  /// The page to show.
+  /// The new page to show.
   final Widget page;
 
   /// Where the circle starts growing from.
   final Offset center;
 
-  /// Creates a route that takes [duration] to reveal [page], in both
-  /// directions.
+  /// Creates a route that takes [duration] to reveal the destination [page].
   CircleRevealPageRoute({
     required this.page,
     required this.center,
@@ -69,15 +65,11 @@ class CircleRevealPageRoute<T> extends PageRouteBuilder<T> {
       );
 }
 
-/// Wraps its [child] with a screen transition: a colored circle grows to cover
+/// Wraps its [child] with a screen transition: a circle grows to cover
 /// the screen, then shrinks away.
-///
-/// Place it above the pages that should be covered, and start the transition
-/// from a descendant with `CirclePulseTransition.of(context).trigger(...)`.
-/// Pointer input is blocked while the circle is showing.
 class CirclePulseTransition extends StatefulWidget{
   /// Color of the circle.
-  static final Color defaultColor = Colors.white;
+  static final Color _defaultColor = Colors.white;
 
   /// The content shown beneath the transition.
   final Widget child;
@@ -86,8 +78,6 @@ class CirclePulseTransition extends StatefulWidget{
   const CirclePulseTransition({super.key, required this.child});
 
   /// Returns the state of the closest [CirclePulseTransition] above [context].
-  ///
-  /// Throws a [FlutterError] if there is none.
   static CirclePulseTransitionState of(BuildContext context) {
     final state = context.findAncestorStateOfType<CirclePulseTransitionState>();
     if (state == null) {
@@ -102,11 +92,10 @@ class CirclePulseTransition extends StatefulWidget{
 
 /// The state of a [CirclePulseTransition], which runs the animation.
 class CirclePulseTransitionState extends State<CirclePulseTransition> with SingleTickerProviderStateMixin{
-  /// Runs the 1.5 second animation.
+  /// Runs the animation.
   late final AnimationController _controller;
 
-  /// Size of the circle, from 0 to 1: it grows over the first half of the
-  /// animation and shrinks over the second.
+  /// Size of the circle, from 0 to 1: it grows over the first half of the animation and shrinks over the second.
   late final Animation<double> _radiusFraction;
 
   /// Center of the circle, in this widget's coordinates.
@@ -139,8 +128,7 @@ class CirclePulseTransitionState extends State<CirclePulseTransition> with Singl
     ).animate(_controller);
   }
 
-  /// Runs the pending mid-point callback, once, when the animation reaches its
-  /// halfway point.
+  /// Runs the pending mid-point callback, once, when the animation reaches the halfway point.
   void _checkMidPoint() {
     if (_controller.value >= 0.5 && _onMidPoint != null) {
       final callback = _onMidPoint;
@@ -159,13 +147,12 @@ class CirclePulseTransitionState extends State<CirclePulseTransition> with Singl
   ///
   /// The circle grows from [tapPosition] (global coordinates), or from the
   /// center of the screen if omitted. [onMidPoint] runs once, when the circle
-  /// covers the screen, which is the moment to swap pages. Does nothing if a
-  /// transition is already running.
+  /// covers the screen, which is the moment to swap pages.
   void trigger({Offset? tapPosition, VoidCallback? onMidPoint}){
     if (_controller.isAnimating) return;
     final box = context.findRenderObject()! as RenderBox;
     setState(() {
-      _center = box.globalToLocal(tapPosition ?? MediaQuery.sizeOf(context).center(Offset.zero));
+      _center = box.globalToLocal(tapPosition ?? MediaQuery.sizeOf(context).center(Offset.zero)); // center of the app width and height
       _onMidPoint = onMidPoint;
     });
     _controller.forward(from: 0.0);
@@ -188,7 +175,7 @@ class CirclePulseTransitionState extends State<CirclePulseTransition> with Singl
                   fraction: _radiusFraction.value
                 ),
                 child: Container(
-                  color: CirclePulseTransition.defaultColor,
+                  color: CirclePulseTransition._defaultColor,
                   alignment: Alignment.center,
                 ),
               )

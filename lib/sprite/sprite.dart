@@ -85,7 +85,7 @@ class Sprite extends StatelessWidget {
   /// How smoothly the sprite is scaled.
   final FilterQuality filterQuality;
 
-  /// Creates a sprite that draws [frameName] from [atlas].
+  /// Creates a sprite frame that draws [frameName] from [atlas].
   const Sprite({
     super.key,
     required this.atlas,

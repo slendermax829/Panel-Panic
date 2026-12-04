@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:panel_puzzle/game/board.dart';
 import 'package:panel_puzzle/game/game_config.dart';
-import 'package:panel_puzzle/game/titleScreen.dart';
+import 'package:panel_puzzle/titleScreen.dart';
 import 'package:panel_puzzle/shared/transition.dart';
 import 'package:panel_puzzle/shared/highscore.dart';
 
@@ -26,7 +26,7 @@ class RandomGame extends StatefulWidget {
   static int _scrambledMoves = 1;
 
   /// Number of tries the player gets for each puzzle.
-  static const int _tries = 3;
+  static const int _defaultTries = 3;
 
   /// Number of puzzles solved in the current streak.
   static int scoreStreak = 0;
@@ -72,7 +72,7 @@ class _RandomGameState extends State<RandomGame> with GameConfig {
   @override
   void initState() {
     moves = RandomGame._scrambledMoves;
-    _tries = RandomGame._tries;
+    _tries = RandomGame._defaultTries;
     generateNewPuzzle();
 
     super.initState();
@@ -145,7 +145,7 @@ class _RandomGameState extends State<RandomGame> with GameConfig {
       _initialPlayerBoard = List.from(_playerBoard);
       _initialTargetBoard = List.from(targetBoard);
       moves = RandomGame._scrambledMoves;
-      _tries = RandomGame._tries;
+      _tries = RandomGame._defaultTries;
       isSolved = false;
       isFailed = false;
       pendingVictoryPanels.clear();
@@ -428,7 +428,7 @@ class _RandomGameState extends State<RandomGame> with GameConfig {
                               ),
                             ),
                           ),
-                          ...List.generate(RandomGame._tries, (index) {
+                          ...List.generate(RandomGame._defaultTries, (index) {
                             final isTry = index < _tries;
                             return Semantics(
                               child: Container(
